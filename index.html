@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WhatsApp Style Chat</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="h-screen w-screen bg-gradient-to-br from-teal-400 via-emerald-500 to-green-600">
+
+<div class="flex h-full bg-white">
+
+<!-- SIDEBAR -->
+<div class="w-1/4 bg-gray-50 border-r flex flex-col">
+
+  <div class="bg-emerald-600 text-white p-4 font-semibold text-lg">
+    Chats
+  </div>
+
+  <div class="p-2">
+    <input onkeyup="searchChat(this.value)"
+      placeholder="Search contact..."
+      class="w-full px-3 py-2 rounded bg-gray-100 outline-none">
+  </div>
+
+  <div id="contactList" class="flex-1 overflow-y-auto">
+
+    <!-- CONTACT -->
+    <div onclick="openChat('Alex', this)" class="contact p-4 flex gap-3 hover:bg-emerald-100 cursor-pointer">
+      <img src="https://i.pravatar.cc/40?img=1" class="rounded-full">
+      <div class="flex-1">
+        <p class="font-semibold">Alex</p>
+        <p class="text-xs text-gray-500">Online</p>
+      </div>
+      <span class="unread hidden bg-red-500 text-white text-xs px-2 rounded-full">1</span>
+    </div>
+
+    <div onclick="openChat('Priya', this)" class="contact p-4 flex gap-3 hover:bg-emerald-100 cursor-pointer">
+      <img src="https://i.pravatar.cc/40?img=3" class="rounded-full">
+      <div class="flex-1">
+        <p class="font-semibold">Priya</p>
+        <p class="text-xs text-gray-500">Last seen</p>
+      </div>
+      <span class="unread hidden bg-red-500 text-white text-xs px-2 rounded-full">1</span>
+    </div>
+
+    <div onclick="openChat('Rahul', this)" class="contact p-4 flex gap-3 hover:bg-emerald-100 cursor-pointer">
+      <img src="https://i.pravatar.cc/40?img=5" class="rounded-full">
+      <div class="flex-1">
+        <p class="font-semibold">Rahul</p>
+        <p class="text-xs text-gray-500">Busy</p>
+      </div>
+      <span class="unread hidden bg-red-500 text-white text-xs px-2 rounded-full">1</span>
+    </div>
+
+    <div onclick="openChat('Sneha', this)" class="contact p-4 flex gap-3 hover:bg-emerald-100 cursor-pointer">
+      <img src="https://i.pravatar.cc/40?img=6" class="rounded-full">
+      <div class="flex-1">
+        <p class="font-semibold">Sneha</p>
+        <p class="text-xs text-gray-500">Typing...</p>
+      </div>
+      <span class="unread hidden bg-red-500 text-white text-xs px-2 rounded-full">1</span>
+    </div>
+
+    <div onclick="openChat('Karthik', this)" class="contact p-4 flex gap-3 hover:bg-emerald-100 cursor-pointer">
+      <img src="https://i.pravatar.cc/40?img=8" class="rounded-full">
+      <div class="flex-1">
+        <p class="font-semibold">Karthik</p>
+        <p class="text-xs text-gray-500">Online</p>
+      </div>
+      <span class="unread hidden bg-red-500 text-white text-xs px-2 rounded-full">1</span>
+    </div>
+
+    <div onclick="openChat('Ananya', this)" class="contact p-4 flex gap-3 hover:bg-emerald-100 cursor-pointer">
+      <img src="https://i.pravatar.cc/40?img=9" class="rounded-full">
+      <div class="flex-1">
+        <p class="font-semibold">Ananya</p>
+        <p class="text-xs text-gray-500">Away</p>
+      </div>
+      <span class="unread hidden bg-red-500 text-white text-xs px-2 rounded-full">1</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHAT AREA -->
+<div class="flex-1 flex flex-col bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+
+  <div class="flex justify-between items-center bg-emerald-600 text-white px-5 py-3">
+    <h2 id="chatUser" class="font-semibold text-lg">Alex</h2>
+    <button onclick="clearChat()">🧹</button>
+  </div>
+
+  <div id="chatBox" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+  <div class="flex gap-3 px-4 py-3 bg-white border-t">
+    <input id="msgInput" placeholder="Type a message..."
+      class="flex-1 rounded-full px-5 py-2 border outline-none">
+    <button onclick="sendMessage()"
+      class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-full">
+      Send
+    </button>
+  </div>
+
+</div>
+</div>
+
+<script>
+let currentUser = "Alex";
+const chats = {
+  Alex: [], Priya: [], Rahul: [],
+  Sneha: [], Karthik: [], Ananya: []
+};
+
+const replies = [
+  "Sure 👍", "Sounds good 😊", "Got it ✔️",
+  "That’s interesting 🤔", "Yes!", "I’ll check", "Okay 😄"
+];
+
+function openChat(name, el) {
+  currentUser = name;
+  chatUser.innerText = name;
+  document.querySelectorAll(".contact").forEach(c => c.classList.remove("bg-emerald-200"));
+  el.classList.add("bg-emerald-200");
+  el.querySelector(".unread").classList.add("hidden");
+  renderChat();
+}
+
+function renderChat() {
+  chatBox.innerHTML = "";
+  chats[currentUser].forEach(m => {
+    chatBox.innerHTML += `
+      <div class="flex ${m.me ? 'justify-end' : ''}">
+        <div class="${m.me ? 'bg-emerald-500 text-white' : 'bg-white'}
+        px-4 py-2 rounded-xl shadow text-sm max-w-sm">
+          ${m.text}
+          <div class="text-[10px] text-right opacity-70">${m.time}</div>
+        </div>
+      </div>`;
+  });
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function sendMessage() {
+  const text = msgInput.value.trim();
+  if (!text) return;
+  chats[currentUser].push({ text, me: true, time: getTime() });
+  msgInput.value = "";
+  renderChat();
+  fakeReply();
+}
+
+function fakeReply() {
+  setTimeout(() => {
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    chats[currentUser].push({ text: reply, me: false, time: getTime() });
+    renderChat();
+  }, 1200);
+}
+
+function clearChat() {
+  chats[currentUser] = [];
+  renderChat();
+}
+
+function searchChat(val) {
+  document.querySelectorAll(".contact").forEach(c => {
+    c.style.display = c.innerText.toLowerCase().includes(val.toLowerCase()) ? "flex" : "none";
+  });
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+msgInput.addEventListener("keypress", e => {
+  if (e.key === "Enter") sendMessage();
+});
+
+renderChat();
+</script>
+
+</body>
+</html>
